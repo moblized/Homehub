@@ -4,10 +4,12 @@ import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.moblized.homehub.supplements.Plan
 import com.moblized.homehub.supplements.PlannerStore
+import com.moblized.homehub.supplements.ReminderReceiver
 import com.moblized.homehub.supplements.Reminders
 import com.moblized.homehub.supplements.Slot
 import com.moblized.homehub.supplements.Supplement
@@ -34,6 +36,13 @@ class PlannerTest {
 
     @Before
     fun allowNotifications() = shadowOf(app as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+
+    /** Robolectric doesn't deliver a broadcast to a receiver with no intent filter, so hand it over directly. */
+    private fun PendingIntent.deliver() {
+        val intent = shadowOf(this).savedIntent
+        assertEquals(ReminderReceiver::class.java.name, intent.component!!.className)
+        ReminderReceiver().onReceive(app, intent)
+    }
 
     private fun PlannerStore.add(name: String, slots: Set<Slot>, stock: Double? = null, amount: Double = 1.0) =
         save(Supplement(0, name, stock = stock), slots, everyDay, amount, today)
@@ -86,8 +95,7 @@ class PlannerTest {
         assertEquals("Zinc, Vitamin C", shown.extras.getCharSequence("android.text").toString())
         assertEquals("Took all 2", shown.actions[0].title.toString())
 
-        shown.actions[0].actionIntent.send()
-        shadowOf(android.os.Looper.getMainLooper()).idle()
+        shown.actions[0].actionIntent.deliver()
         assertTrue(Plan.progress(store.state.value, today).complete)
         assertEquals(0, notifications.activeNotifications.size)
     }
@@ -107,13 +115,11 @@ class PlannerTest {
         val store = app.planner
         store.add("Zinc", setOf(Slot.EVENING))
         Reminders.post(app, store.state.value, today, Slot.EVENING)
-        notifications.activeNotifications.single().notification.actions[1].actionIntent.send()
-        shadowOf(android.os.Looper.getMainLooper()).idle()
+        notifications.activeNotifications.single().notification.actions[1].actionIntent.deliver()
         assertEquals(0, notifications.activeNotifications.size)
         val alarm = shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms
             .first { shadowOf(it.operation).savedIntent.action == Reminders.ACTION_SNOOZED }
-        alarm.operation!!.send()
-        shadowOf(android.os.Looper.getMainLooper()).idle()
+        alarm.operation!!.deliver()
         assertEquals(1, notifications.activeNotifications.size)
     }
 
