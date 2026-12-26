@@ -46,13 +46,14 @@ fun PillTile(form: Form, color: Color, modifier: Modifier = Modifier, size: Dp =
         modifier.size(size).background(color.copy(alpha = if (isDark()) 0.22f else 0.2f), RoundedCornerShape(size * 0.32f)),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(size * 0.62f)) { drawForm(form, color) }
+        // Paler parts need to stand out from the tile, which is light in one theme and dark in the other.
+        val pale = lerp(color, Color.White, if (isDark()) 0.72f else 0.5f)
+        Canvas(Modifier.size(size * 0.62f)) { drawForm(form, color, pale) }
     }
 }
 
-private fun DrawScope.drawForm(form: Form, color: Color) {
+private fun DrawScope.drawForm(form: Form, color: Color, pale: Color) {
     val w = size.width
-    val pale = lerp(color, Color.White, 0.72f)
     val deep = lerp(color, Color.Black, 0.22f)
     val shine = Color.White.copy(alpha = 0.6f)
     when (form) {

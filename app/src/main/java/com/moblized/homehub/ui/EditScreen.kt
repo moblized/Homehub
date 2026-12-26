@@ -193,7 +193,7 @@ fun EditScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FilledTonalIconButton({ amount -= if (amount > 1) 1.0 else 0.5 }, enabled = amount > 0.5) { AppIcon(R.drawable.ic_remove, "Less") }
                     Text(
-                        form.count(amount), Modifier.padding(horizontal = 8.dp).weight(1f, fill = false).heightIn(min = 28.dp),
+                        form.count(amount), Modifier.padding(horizontal = 8.dp).weight(1f, fill = false),
                         style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                     )
                     FilledTonalIconButton({ amount += if (amount < 1) 0.5 else 1.0 }, enabled = amount < MAX_AMOUNT) { AppIcon(R.drawable.ic_add, "More") }

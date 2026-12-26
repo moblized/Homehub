@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -115,7 +116,7 @@ fun MainScreen(
                         selected = t == tab,
                         onClick = { onTab(t) },
                         icon = { AppIcon(t.icon, null) },
-                        label = { Text(t.label) },
+                        label = { Text(t.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
             }

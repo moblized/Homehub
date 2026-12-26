@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -122,7 +124,7 @@ private fun Header(state: PlannerState, today: LocalDate, selected: LocalDate, o
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (progress.total > 0) {
-                val status = if (progress.complete) "All ${progress.total} taken" else "${progress.done} of ${progress.total} taken"
+                val status = if (progress.complete) if (progress.total == 1) "Taken" else "All ${progress.total} taken" else "${progress.done} of ${progress.total} taken"
                 Text(
                     if (selected == today && streak > 1) "$status, $streak days in a row" else status,
                     Modifier.padding(top = 6.dp),
@@ -167,7 +169,9 @@ private fun DayRing(day: LocalDate, progress: DayProgress, selected: Boolean, mo
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+            // One letter when large text leaves no room for three.
+            day.dayOfWeek.getDisplayName(if (LocalDensity.current.fontScale > 1.3f) TextStyle.NARROW else TextStyle.SHORT, Locale.getDefault()),
+            maxLines = 1,
             style = MaterialTheme.typography.labelMedium,
             color = if (selected) colors.primary else colors.onSurfaceVariant,
         )
@@ -223,11 +227,10 @@ private fun SlotCard(slot: Slot, time: String, doses: List<Dose>, onTaken: (List
             ) {
                 AppIcon(slotIcon(slot), null, Modifier.size(22.dp), tint)
                 Spacer(Modifier.width(10.dp))
-                Text(slot.label, style = MaterialTheme.typography.titleMedium, color = tint)
-                Text(
-                    time, Modifier.padding(start = 8.dp).weight(1f),
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    Text(slot.label, style = MaterialTheme.typography.titleMedium, color = tint)
+                    Text(time, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (left.isEmpty()) {
                     Text("Done", Modifier.padding(end = 12.dp), style = MaterialTheme.typography.labelLarge, color = doneColor())
                 } else if (doses.size > 1) {
